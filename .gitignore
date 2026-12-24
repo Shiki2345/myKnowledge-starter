@@ -1,0 +1,61 @@
+# === macOS & OS Junk ===
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+
+# === Obsidian Volatile Local State (Prevent Merge Conflicts) ===
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+.trash/
+
+# === Heavy Multimedia & Project Binaries (Keep Git Repo Fast & Lightweight) ===
+# Audio (link via external URLs or local project paths instead)
+*.wav
+*.flac
+*.aiff
+*.aif
+*.mp3
+*.ogg
+*.m4a
+*.aac
+*.opus
+
+# Video
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+
+# DAW / Engine / Design Source Packages
+*.logicx/
+*.als
+*.flp
+*.rpp
+*.psd
+*.ai
+*.blend
+*.unitypackage
+*.pck
+
+# Archives & Large Bundles
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.dmg
+*.pkg
+
+# Temp, Python Cache & Scratch
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+*~

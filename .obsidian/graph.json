@@ -1,0 +1,37 @@
+{
+  "collapse-filter": false,
+  "search": "-path:\"90-系统与模板/91-笔记模板\"",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"10-游戏项目\"",
+      "color": { "a": 1, "rgb": 16083547 }
+    },
+    {
+      "query": "path:\"20-音乐知识库\"",
+      "color": { "a": 1, "rgb": 2534338 }
+    },
+    {
+      "query": "path:\"30-通用知识\"",
+      "color": { "a": 1, "rgb": 8936437 }
+    },
+    {
+      "query": "path:\"00-收集箱\"",
+      "color": { "a": 1, "rgb": 15908389 }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.5,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 220
+}

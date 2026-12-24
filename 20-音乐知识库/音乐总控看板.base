@@ -1,0 +1,108 @@
+filters:
+  and:
+    - 'domain == "music"'
+    - 'file.ext == "md"'
+    - not:
+        - 'file.inFolder("90-系统与模板")'
+
+formulas:
+  type_label: 'if(type == "project", "🎛️ 音乐企划", if(type == "playbook", "🧪 创作SOP", if(type == "music-track", "🎵 原创曲目", if(type == "music-ref", "🎧 参考曲库", "📄 笔记"))))'
+  status_badge: 'if(status == "published", "✅ 已过审上架", if(status == "verified", "✅ 已实证", if(status == "active", "🟢 推进中", if(status == "testing", "🧪 待测/待审", if(status == "rejected", "🔴 审核驳回", "⏳ 待定")))))'
+
+properties:
+  formula.type_label:
+    displayName: "分类"
+  formula.status_badge:
+    displayName: "状态"
+  note.persona:
+    displayName: "受众队列"
+  note.genre:
+    displayName: "曲风赛道"
+  note.ai_model:
+    displayName: "模型/工具"
+  note.plays:
+    displayName: "平台播放"
+  note.paid_index:
+    displayName: "付费指数"
+  note.rating:
+    displayName: "听感评分"
+  note.project:
+    displayName: "所属企划"
+  note.updated:
+    displayName: "更新日期"
+  note.summary:
+    displayName: "核心摘要"
+
+views:
+  - type: table
+    name: "音乐知识库全览"
+    groupBy:
+      property: formula.type_label
+      direction: ASC
+    sort:
+      - property: updated
+        direction: DESC
+      - property: file.name
+        direction: ASC
+    order:
+      - file.name
+      - formula.status_badge
+      - persona
+      - genre
+      - updated
+      - summary
+
+  - type: table
+    name: "原创重点曲目与数据"
+    filters:
+      and:
+        - 'type == "music-track"'
+    sort:
+      - property: paid_index
+        direction: DESC
+      - property: plays
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - persona
+      - genre
+      - ai_model
+      - plays
+      - paid_index
+      - rating
+      - summary
+    summaries:
+      plays: Sum
+      paid_index: Sum
+
+  - type: table
+    name: "创作SOP与企划总控"
+    filters:
+      or:
+        - 'type == "project"'
+        - 'type == "playbook"'
+    sort:
+      - property: updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - project
+      - updated
+      - summary
+
+  - type: cards
+    name: "鉴赏与参考曲库"
+    filters:
+      and:
+        - 'type == "music-ref"'
+    sort:
+      - property: rating
+        direction: DESC
+    order:
+      - file.name
+      - genre
+      - rating
+      - project
+      - summary

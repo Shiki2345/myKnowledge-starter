@@ -1,0 +1,58 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - not:
+        - 'file.inFolder("90-系统与模板")'
+    - 'file.name != "README.md"'
+    - 'file.name != "AGENTS.md"'
+    - 'file.name != "CLAUDE.md"'
+    - 'file.name != "收集箱使用与待审看板.md"'
+
+formulas:
+  review_badge: 'if(review == "pending", "🟡 待人工核对", "✅ 已核准")'
+  domain_badge: 'if(domain == "game", "🎮 游戏", if(domain == "music", "🎵 音乐", if(domain == "tech", "🛠️ 技术", if(domain == "learning", "📖 学习", "📥 收集箱"))))'
+
+properties:
+  formula.review_badge:
+    displayName: "审阅状态"
+  formula.domain_badge:
+    displayName: "领域"
+  note.type:
+    displayName: "笔记类型"
+  note.updated:
+    displayName: "更新日期"
+  note.summary:
+    displayName: "核心摘要"
+
+views:
+  - type: table
+    name: "待审阅区 (AI草稿与收集箱)"
+    filters:
+      or:
+        - 'review == "pending"'
+        - 'file.inFolder("00-收集箱")'
+    sort:
+      - property: updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.domain_badge
+      - formula.review_badge
+      - updated
+      - summary
+
+  - type: table
+    name: "全库最近更新"
+    limit: 25
+    sort:
+      - property: updated
+        direction: DESC
+      - property: file.mtime
+        direction: DESC
+    order:
+      - file.name
+      - formula.domain_badge
+      - type
+      - formula.review_badge
+      - updated
+      - summary

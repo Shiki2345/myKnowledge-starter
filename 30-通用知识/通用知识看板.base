@@ -1,0 +1,61 @@
+filters:
+  and:
+    - or:
+        - 'domain == "tech"'
+        - 'domain == "learning"'
+    - 'file.ext == "md"'
+    - not:
+        - 'file.inFolder("90-系统与模板")'
+
+formulas:
+  domain_label: 'if(domain == "tech", "🛠️ AI与研发工程", "📖 语言与课程学习")'
+  status_badge: 'if(status == "active", "🟢 进行中", if(status == "verified", "✅ 已稳定运行", if(status == "archived", "📦 已归档", "⏳ 规划中")))'
+
+properties:
+  formula.domain_label:
+    displayName: "板块"
+  formula.status_badge:
+    displayName: "状态"
+  note.updated:
+    displayName: "更新日期"
+  note.local_path:
+    displayName: "本地关联路径"
+  note.summary:
+    displayName: "核心摘要"
+
+views:
+  - type: table
+    name: "通用知识全览"
+    groupBy:
+      property: formula.domain_label
+      direction: ASC
+    sort:
+      - property: updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary
+
+  - type: table
+    name: "AI与云基建工程"
+    filters:
+      and:
+        - 'domain == "tech"'
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary
+
+  - type: table
+    name: "语言与课程学习"
+    filters:
+      and:
+        - 'domain == "learning"'
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary

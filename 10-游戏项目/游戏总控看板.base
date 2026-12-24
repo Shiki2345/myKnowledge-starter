@@ -1,0 +1,95 @@
+filters:
+  and:
+    - 'domain == "game"'
+    - 'file.ext == "md"'
+    - not:
+        - 'file.inFolder("90-系统与模板")'
+
+formulas:
+  type_label: 'if(type == "project", "🚀 自研项目", if(type == "playbook", "🛠️ 研发方法论", if(type == "game-review", "🔍 游戏拆解", "📄 笔记")))'
+  status_badge: 'if(status == "active", "🟢 在研推进", if(status == "verified", "✅ 已验证沉淀", if(status == "published", "📦 已上线", if(status == "paused", "⏸️ 暂缓/学习", "⏳ 未标注"))))'
+
+properties:
+  formula.type_label:
+    displayName: "分类"
+  formula.status_badge:
+    displayName: "状态"
+  note.platform:
+    displayName: "目标平台"
+  note.engine:
+    displayName: "技术栈/引擎"
+  note.monetization:
+    displayName: "变现模式"
+  note.project:
+    displayName: "关联项目"
+  note.rating:
+    displayName: "评分"
+  note.updated:
+    displayName: "更新日期"
+  note.summary:
+    displayName: "核心结论摘要"
+
+views:
+  - type: table
+    name: "游戏知识库全览"
+    groupBy:
+      property: formula.type_label
+      direction: ASC
+    sort:
+      - property: updated
+        direction: DESC
+      - property: file.name
+        direction: ASC
+    order:
+      - file.name
+      - formula.status_badge
+      - project
+      - platform
+      - updated
+      - summary
+
+  - type: table
+    name: "自研游戏项目"
+    filters:
+      and:
+        - 'type == "project"'
+    sort:
+      - property: updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - platform
+      - engine
+      - monetization
+      - summary
+
+  - type: table
+    name: "研发方法论与SOP"
+    filters:
+      and:
+        - 'type == "playbook"'
+    sort:
+      - property: updated
+        direction: DESC
+    order:
+      - file.name
+      - formula.status_badge
+      - project
+      - updated
+      - summary
+
+  - type: cards
+    name: "游戏拆解与鉴赏"
+    filters:
+      and:
+        - 'type == "game-review"'
+    sort:
+      - property: rating
+        direction: DESC
+    order:
+      - file.name
+      - rating
+      - platform
+      - monetization
+      - summary
