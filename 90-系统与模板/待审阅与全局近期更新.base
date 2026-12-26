@@ -10,7 +10,7 @@ filters:
 
 formulas:
   review_badge: 'if(review == "pending", "🟡 待人工核对", "✅ 已核准")'
-  domain_badge: 'if(domain == "game", "🎮 游戏", if(domain == "music", "🎵 音乐", if(domain == "tech", "🛠️ 技术", if(domain == "learning", "📖 学习", "📥 收集箱"))))'
+  domain_badge: 'if(domain == "game", "🎮 游戏", if(domain == "music", "🎵 音乐", if(domain == "tech", "🛠️ AI与基建", if(domain == "career", "💼 求职与探索", if(domain == "learning", "📖 语言与课程", "📥 收集箱")))))'
 
 properties:
   formula.review_badge:

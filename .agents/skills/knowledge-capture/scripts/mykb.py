@@ -27,7 +27,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 REQUIRED_KEYS = {"title", "type", "domain", "status", "review", "created", "updated", "summary"}
 VALID_TYPES = {"project", "playbook", "game-review", "music-track", "music-ref", "note", "inbox", "template"}
-VALID_DOMAINS = {"game", "music", "tech", "learning", "inbox"}
+VALID_DOMAINS = {"game", "music", "tech", "career", "learning", "inbox"}
 VALID_REVIEWS = {"approved", "pending"}
 ROOT_EXEMPT_MD = {"AGENTS.md", "CLAUDE.md", "LICENSE.md", "CONTRIBUTING.md"}
 MAX_FILE_BYTES = 2 * 1024 * 1024  # 2 MB guardrail
@@ -39,18 +39,19 @@ TYPE_TO_TEMPLATE_AND_DIR: Dict[str, Tuple[str, str, str]] = {
     "game-review": ("TPL-游戏拆解与测评.md", "10-游戏项目/13-游戏拆解与鉴赏", "game"),
     "music-track": ("TPL-原创音乐单曲台账.md", "20-音乐知识库/22-原创曲目台账", "music"),
     "music-ref": ("TPL-音乐鉴赏与参考曲.md", "20-音乐知识库/23-鉴赏与参考曲库", "music"),
-    "note": ("TPL-通用知识与闪念.md", "30-通用知识/31-AI与研发工程", "tech"),
+    "note": ("TPL-通用知识与闪念.md", "30-AI与技术基建/31-Agent架构与工具链", "tech"),
 }
 
 DOMAIN_DEFAULT_DIR: Dict[str, str] = {
     "game": "10-游戏项目/12-研发方法论",
     "music": "20-音乐知识库/21-创作与制作",
-    "tech": "30-通用知识/31-AI与研发工程",
-    "learning": "30-通用知识/32-语言与课程学习",
+    "tech": "30-AI与技术基建/31-Agent架构与工具链",
+    "career": "40-求职成长与学习/41-AI产品求职与商业探索",
+    "learning": "40-求职成长与学习/42-语言与课程备考",
     "inbox": "00-收集箱",
 }
 
-WIKILINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:\\?\|[^\]]*)?(?:#[^\]]*)?\]\]")
+WIKILINK_RE = re.compile(r"\[\[([^\]|#\\\n`]+)(?:\\?\|[^\]\n]*)?(?:#[^\]\n]*)?\]\]")
 
 
 def resolve_vault_root(explicit: Optional[str] = None) -> Path:
@@ -155,6 +156,10 @@ def parse_frontmatter(text: str) -> Tuple[Optional[Dict[str, str]], List[str]]:
             item_val = stripped[2:].strip()
             if item_val.startswith("[[") and item_val.endswith("]]"):
                 errors.append(f"Line {line_no}: Unquoted wikilink '{item_val}' in YAML list (wrap in double quotes)")
+            if (item_val.startswith('"') and item_val.endswith('"')) or (
+                item_val.startswith("'") and item_val.endswith("'")
+            ):
+                item_val = item_val[1:-1]
             existing = props.get(current_list_key, "")
             props[current_list_key] = f"{existing},{item_val}".strip(",")
             continue
@@ -175,9 +180,19 @@ def parse_frontmatter(text: str) -> Tuple[Optional[Dict[str, str]], List[str]]:
             props[key] = ""
         else:
             current_list_key = None
-            if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
-                val = val[1:-1]
-            props[key] = val
+            if val.startswith("[") and val.endswith("]"):
+                inner_items = []
+                for part in val[1:-1].split(","):
+                    pv = part.strip()
+                    if (pv.startswith('"') and pv.endswith('"')) or (pv.startswith("'") and pv.endswith("'")):
+                        pv = pv[1:-1]
+                    if pv:
+                        inner_items.append(pv)
+                props[key] = ",".join(inner_items)
+            else:
+                if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+                    val = val[1:-1]
+                props[key] = val
 
     return props, errors
 
@@ -261,6 +276,7 @@ def cmd_index(vault: Path, domain_filter: Optional[str] = None, as_json: bool = 
             {
                 "path": str(rel),
                 "title": props.get("title", p.stem),
+                "aliases": [a for a in props.get("aliases", "").split(",") if a],
                 "domain": props.get("domain", ""),
                 "type": props.get("type", ""),
                 "status": props.get("status", ""),
@@ -281,12 +297,13 @@ def cmd_index(vault: Path, domain_filter: Optional[str] = None, as_json: bool = 
         dom = props.get("domain", "other")
         grouped.setdefault(dom, []).append((p, rel, props))
 
-    domain_order = ["game", "music", "tech", "learning", "inbox", "other"]
+    domain_order = ["game", "music", "tech", "career", "learning", "inbox", "other"]
     domain_titles = {
         "game": "🎮 游戏项目与方法论 (game)",
         "music": "🎵 音乐创作与曲目台账 (music)",
-        "tech": "🛠️ AI 与研发基建 (tech)",
-        "learning": "📖 语言与课程学习 (learning)",
+        "tech": "🛠️ AI 与技术基建 (tech)",
+        "career": "💼 AI 产品求职与商业探索 (career)",
+        "learning": "📖 语言与课程备考 (learning)",
         "inbox": "📥 收集箱与待审草稿 (inbox)",
         "other": "📄 其他 (other)",
     }
@@ -314,7 +331,8 @@ def cmd_index(vault: Path, domain_filter: Optional[str] = None, as_json: bool = 
 
 def score_note(p: Path, rel: Path, props: Dict[str, str], text: str, keywords: List[str]) -> int:
     score = 0
-    title_low = (props.get("title", "") + " " + p.stem + " " + str(rel)).lower()
+    aliases_str = props.get("aliases", "").replace(",", " ")
+    title_low = f"{props.get('title', '')} {aliases_str} {p.stem} {rel}".lower()
     tags_low = props.get("tags", "").lower()
     meta_low = " ".join(
         props.get(k, "") for k in ("project", "persona", "genre", "platform", "engine", "ai_model")
@@ -398,17 +416,24 @@ def find_single_note(vault: Path, query: str) -> Tuple[Optional[Tuple[Path, Path
     items = iter_content_notes(vault)
     q_low = query.strip().lower()
 
-    # 1. Exact stem or filename match
+    # 1. Exact stem, filename, or alias match
     for it in items:
-        if it[0].stem.lower() == q_low or it[0].name.lower() == q_low or it[1].as_posix().lower() == q_low:
+        exact_aliases = {a.strip().lower() for a in it[2].get("aliases", "").split(",") if a.strip()}
+        if (
+            it[0].stem.lower() == q_low
+            or it[0].name.lower() == q_low
+            or it[1].as_posix().lower() == q_low
+            or q_low in exact_aliases
+        ):
             return it, [it[1]]
 
-    # 2. Substring match on stem, title, or path
+    # 2. Substring match on stem, title, aliases, or path
     matches = [
         it
         for it in items
         if q_low in it[0].stem.lower()
         or q_low in it[2].get("title", "").lower()
+        or q_low in it[2].get("aliases", "").lower()
         or q_low in it[1].as_posix().lower()
     ]
     if len(matches) == 1:

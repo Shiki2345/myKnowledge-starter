@@ -1,5 +1,8 @@
 ---
 title: "示例跨设备多Agent知识沉淀流"
+aliases:
+  - "多Agent自动上下文召回SOP"
+  - "mykb跨设备同步工作流"
 type: "playbook"
 domain: "tech"
 status: "verified"

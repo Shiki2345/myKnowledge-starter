@@ -1,0 +1,79 @@
+filters:
+  and:
+    - domain == "tech"
+    - file.ext == "md"
+    - not:
+        - file.inFolder("90-系统与模板")
+    - file.name != "README.md"
+formulas:
+  sub_area: if(file.inFolder("30-AI与技术基建/31-Agent架构与工具链"), "🤖 Agent架构与工具链", if(file.inFolder("30-AI与技术基建/32-AIGC视觉与生图"), "🎨 AIGC视觉与生图", "☁️ 云基建与账号运维"))
+  status_badge: if(status == "verified", "✅ 已验证沉淀", if(status == "active", "🟢 持续演进", if(status == "archived", "📦 已归档", "⏳ 规划中")))
+properties:
+  formula.sub_area:
+    displayName: 技术子域
+  formula.status_badge:
+    displayName: 状态
+  note.type:
+    displayName: 类型
+  note.updated:
+    displayName: 更新日期
+  note.local_path:
+    displayName: 本地关联路径
+  note.summary:
+    displayName: 核心结论摘要
+views:
+  - type: table
+    name: AI与技术基建全览
+    groupBy:
+      property: formula.sub_area
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Agent架构与工具链
+    filters:
+      and:
+        - file.inFolder("30-AI与技术基建/31-Agent架构与工具链")
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: AIGC视觉与生图
+    filters:
+      and:
+        - file.inFolder("30-AI与技术基建/32-AIGC视觉与生图")
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: 云基建与账号运维
+    filters:
+      and:
+        - file.inFolder("30-AI与技术基建/33-云基建与账号运维")
+    order:
+      - file.name
+      - formula.status_badge
+      - local_path
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC

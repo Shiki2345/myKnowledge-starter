@@ -44,7 +44,7 @@ mykb search "<项目名/曲名/SOP关键词>"
 1. **增量演进更新（`Update`，最高优先级）**：若库内已有同一项目、同一 SOP 或同一单曲卡片，**直接编辑原文件**补充新结论/新数据，更新顶部 `updated: YYYY-MM-DD`，并在文末 `## 迭代日志` 追加变更说明（保留用户原有判断）。
 2. **结构化新建（`Create`）**：确属全新独立主题且分类明确时，优先用 CLI 从标准模板生成骨架，再编辑正文并织入至少 1–2 个 `[[双链]]`：
    ```bash
-   mykb new --type <project|playbook|game-review|music-track|music-ref|note> --title "<标题>" --domain <game|music|tech|learning>
+   mykb new --type <project|playbook|game-review|music-track|music-ref|note> --title "<标题>" --domain <game|music|tech|career|learning>
    ```
 3. **收集箱速记暂存（`Stage`）**：碎片闪念或待人工二次核对的草稿，一键写入 `00-收集箱/`（自动设 `review: "pending"`）：
    ```bash
@@ -59,6 +59,6 @@ mykb search "<项目名/曲名/SOP关键词>"
 ### Step 4：强制语法校验与 Git 同步
 ```bash
 mykb validate
-mykb sync -m "docs(<game|music|tech|learning|inbox>): <简明变更说明>"
+mykb sync -m "docs(<game|music|tech|career|learning|inbox>): <简明变更说明>"
 ```
 （若新电脑尚未登录 GitHub 导致 push 失败，可先 `mykb sync -m "..." --no-push` 本地提交，并运行 `mykb doctor` 提示用户执行 `gh auth login`）。

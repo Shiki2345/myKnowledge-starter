@@ -1,0 +1,68 @@
+filters:
+  and:
+    - or:
+        - domain == "career"
+        - domain == "learning"
+    - file.ext == "md"
+    - not:
+        - file.inFolder("90-系统与模板")
+formulas:
+  area_label: if(domain == "career", "💼 AI产品求职与商业探索", "📖 语言与课程备考")
+  status_badge: if(status == "active", "🟢 推进中", if(status == "verified", "✅ 已沉淀方法论", if(status == "archived", "📦 已归档", "⏳ 规划中")))
+properties:
+  formula.area_label:
+    displayName: 板块
+  formula.status_badge:
+    displayName: 状态
+  note.type:
+    displayName: 类型
+  note.updated:
+    displayName: 更新日期
+  note.local_path:
+    displayName: 本地关联路径
+  note.summary:
+    displayName: 核心结论摘要
+views:
+  - type: table
+    name: 求职成长与学习全览
+    groupBy:
+      property: formula.area_label
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_badge
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: AI产品求职与商业探索
+    filters:
+      and:
+        - domain == "career"
+    order:
+      - file.name
+      - formula.status_badge
+      - local_path
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: 语言与课程备考
+    filters:
+      and:
+        - domain == "learning"
+    order:
+      - file.name
+      - formula.status_badge
+      - local_path
+      - updated
+      - summary
+    sort:
+      - property: updated
+        direction: DESC
